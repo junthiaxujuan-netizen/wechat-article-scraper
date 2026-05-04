@@ -1,0 +1,13 @@
+Metadata-Version: 2.4
+Name: wechat-scraper
+Version: 0.1.0
+Summary: 批量抓取微信公众号历史文章工具
+Requires-Python: >=3.9
+Requires-Dist: requests>=2.28.0
+Requires-Dist: beautifulsoup4>=4.11.0
+Requires-Dist: markdownify>=0.11.0
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: click>=8.1.0
+Requires-Dist: tqdm>=4.64.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0; extra == "dev"

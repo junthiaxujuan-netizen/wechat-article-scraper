@@ -1,0 +1,4 @@
+# Netscape HTTP Cookie File
+# 所有 Cookie 已过期
+.mp.weixin.qq.com	TRUE	/	TRUE	1000000000	rewardsn	old_value
+.mp.weixin.qq.com	TRUE	/	TRUE	1000000000	wxtokenkey	old_token

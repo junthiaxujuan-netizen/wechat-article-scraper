@@ -1,0 +1,38 @@
+{
+  "base_resp": {
+    "ret": 0,
+    "errmsg": "ok"
+  },
+  "nickname": "测试公众号",
+  "appmsg_list": [
+    {
+      "aid": "2651356061_1",
+      "title": "测试文章一：Python 入门指南",
+      "digest": "这是一篇关于 Python 入门的文章",
+      "create_time": 1700000000,
+      "cover": "https://mmbiz.qpic.cn/cover1",
+      "link": "https://mp.weixin.qq.com/s/test_article_1",
+      "idx": 1
+    },
+    {
+      "aid": "2651356061_2",
+      "title": "测试文章二：数据分析实战",
+      "digest": "使用 Python 进行数据分析",
+      "create_time": 1700000100,
+      "cover": "https://mmbiz.qpic.cn/cover2",
+      "link": "https://mp.weixin.qq.com/s/test_article_2",
+      "idx": 1
+    },
+    {
+      "aid": "2651356061_3",
+      "title": "测试文章三：机器学习基础",
+      "digest": "机器学习入门",
+      "create_time": 1700000200,
+      "cover": "https://mmbiz.qpic.cn/cover3",
+      "link": "https://mp.weixin.qq.com/s/test_article_3",
+      "idx": 1
+    }
+  ],
+  "can_msg_continue": false,
+  "next_offset": 3
+}

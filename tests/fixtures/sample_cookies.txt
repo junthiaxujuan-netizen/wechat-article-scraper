@@ -1,0 +1,8 @@
+# Netscape HTTP Cookie File
+# 用于测试的 Cookie 文件（已过期，不可用于真实请求）
+.mp.weixin.qq.com	TRUE	/	TRUE	1893456000	rewardsn	test_rewardsn
+.mp.weixin.qq.com	TRUE	/	TRUE	1893456000	wxtokenkey	test_token
+.mp.weixin.qq.com	TRUE	/	TRUE	1893456000	slave_user	test_user
+.mp.weixin.qq.com	TRUE	/	TRUE	1893456000	slave_sid	test_sid
+.mp.weixin.qq.com	TRUE	/	TRUE	1893456000	mm_lang	zh_CN
+.qq.com	TRUE	/	FALSE	1893456000	pgv_pvi	123456

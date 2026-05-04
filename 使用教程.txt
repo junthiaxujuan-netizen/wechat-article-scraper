@@ -1,0 +1,456 @@
+微信公众号文章批量抓取工具 — 完整使用教程
+==============================================
+
+GitHub: https://github.com/your-username/wechat-article-scraper
+
+
+【免责声明】
+  本工具仅供学习与技术研究使用。请遵守微信平台的服务条款，
+  合理控制抓取频率，勿用于任何商业或非法用途。使用者自行承担
+  一切法律责任。
+
+
+一、工具简介
+=============
+
+本工具可以批量下载指定微信公众号的全部历史文章，无需 Cookie，
+无需登录，直接将文章保存为 Markdown 格式（.md 文件）。
+
+工作原理（两种模式）：
+
+  模式一：文章导航模式（推荐，无需 Cookie）
+    ─────────────────────────────────────
+    从你提供的任意一篇文章出发，自动找到该公众号的最新文章，
+    然后通过页面的"上一篇"链接，逐篇回溯遍历所有历史文章。
+    无需任何 Cookie 或登录，只要有一篇文章链接即可。
+
+  模式二：API 抓取模式（需要 Cookie）
+    ─────────────────────────────────────
+    通过微信内部的 profile_ext API 调用，需要浏览器 Cookie 认证。
+    速度更快，但设置更复杂（需要导出 Cookie）。
+
+
+二、环境要求
+=============
+
+  - 操作系统：Windows 10/11（本教程以 Windows 为例）
+  - Python：Python 3.9 或更高版本
+
+
+三、安装 Python
+===============
+
+如果你已经安装了 Python 3.9+，可以跳过这一步。
+
+1. 打开浏览器，访问 Python 官网下载页面：
+   https://www.python.org/downloads/
+
+2. 点击黄色的 "Download Python 3.xx" 按钮下载安装包
+
+3. 运行下载的安装程序
+
+4. 【重要】在安装界面底部，务必勾选 "Add Python to PATH"
+   （把 Python 添加到系统环境变量）
+
+5. 点击 "Install Now" 完成安装
+
+6. 验证安装是否成功：
+   按 Win + R 键，输入 cmd 回车，在终端中输入：
+
+   python --version
+
+   如果显示 Python 3.9 或以上版本，即安装成功。
+
+
+四、获取本工具
+===============
+
+方式 A — 从 GitHub 下载（推荐，方便以后更新）：
+
+  git clone https://github.com/your-username/wechat-article-scraper.git
+  cd wechat-article-scraper
+
+方式 B — 直接下载压缩包：
+
+  1. 打开 GitHub 仓库页面
+  2. 点击绿色的 "Code" 按钮 → "Download ZIP"
+  3. 解压到任意目录，例如 C:\wechat-article-scraper
+
+
+五、安装依赖
+=============
+
+1. 打开终端（Win + R → 输入 cmd → 回车）
+
+2. 进入项目目录（替换成你的实际路径）：
+
+   cd C:\Users\xujuan\wechat-article-scraper
+
+3. 安装依赖：
+
+   pip install -e .
+
+   看到 "Successfully installed wechat-scraper-0.1.0" 即安装成功。
+
+
+六、使用方式一：导航模式（无需 Cookie，推荐）
+==============================================
+
+这是最简单的方式，不需要任何 Cookie 或登录。
+
+【第 1 步】获取公众号文章链接
+
+  在手机上：
+  1. 打开微信 → 进入你要抓取的公众号
+  2. 点开任意一篇文章
+  3. 点击右上角 ··· → 复制链接
+  4. 把链接发到电脑上（微信文件传输助手或 QQ）
+
+  得到的链接可能是两种格式：
+
+    短链接（常见）：
+    https://mp.weixin.qq.com/s/VnHnxu5Q3fvEnXpcrOsyYQ
+
+    完整链接（含 __biz 参数）：
+    https://mp.weixin.qq.com/s/xxx?__biz=MzIxMjEwNTg0Ng==&mid=...
+
+  两种格式都可以直接用。
+
+【第 2 步】验证配置
+
+  在终端中运行（替换 URL 为你自己的）：
+
+  python -m wechat_scraper -u "https://mp.weixin.qq.com/s/VnHnxu5Q3fvEnXpcrOsyYQ" --dry-run
+
+  看到 "配置正确，未执行任何抓取（--dry-run）" 即表示配置成功。
+
+【第 3 步】先小规模测试
+
+  先抓 5 篇看看效果：
+
+  python -m wechat_scraper -u "https://mp.weixin.qq.com/s/VnHnxu5Q3fvEnXpcrOsyYQ" --max-articles 5
+
+【第 4 步】全量抓取
+
+  python -m wechat_scraper -u "https://mp.weixin.qq.com/s/VnHnxu5Q3fvEnXpcrOsyYQ"
+
+  抓取过程：
+  - 第 1 阶段：从起始文章找到最新文章，然后逐篇回溯遍历
+  - 第 2 阶段：逐篇下载文章正文，转换为 Markdown 格式
+  - 每篇文章间隔 3 秒，避免被限制
+
+  按 Ctrl+C 可以随时中断，下次运行会从中断处自动续传。
+
+
+七、使用方式二：API 模式（需要 Cookie，速度更快）
+==================================================
+
+如果你有 mp.weixin.qq.com 的登录 Cookie，可以使用 API 模式，
+速度更快（通过 API 分页拉取列表，而非逐页遍历）。
+
+【第 1 步】导出浏览器 Cookie
+
+  1. 在 Chrome/Edge 中安装 Cookie-Editor 扩展：
+     https://chromewebstore.google.com/detail/cookie-editor/
+     （在浏览器扩展商店搜索 "Cookie-Editor" 也能找到）
+
+  2. 在浏览器中访问 https://mp.weixin.qq.com/
+     用微信扫码登录（有公众号账号用公众号扫码，没有就用个人微信）
+
+  3. 登录成功后，点击浏览器右上角的 Cookie-Editor 图标
+
+  4. 点击 Export → 选择 JSON 格式
+
+  5. 按 Ctrl+S 保存，文件命名为 cookies.txt，
+     保存到项目目录（wechat-article-scraper 文件夹）下
+
+【第 2 步】验证配置
+
+  python -m wechat_scraper \
+      -u "https://mp.weixin.qq.com/s/VnHnxu5Q3fvEnXpcrOsyYQ" \
+      --cookies cookies.txt \
+      --dry-run
+
+  看到 "认证验证通过" 即表示 Cookie 有效。
+
+【第 3 步】开始抓取
+
+  python -m wechat_scraper \
+      -u "https://mp.weixin.qq.com/s/VnHnxu5Q3fvEnXpcrOsyYQ" \
+      --cookies cookies.txt
+
+  也可以用 --use-api 强制使用 API 模式（有 Cookie 时默认就是 API 模式）。
+
+
+八、输出说明
+=============
+
+抓取完成后，在项目目录下会生成 output 文件夹：
+
+  output/
+  ├── metadata.json          ← 全部文章的索引信息（JSON 格式）
+  └── articles/
+      ├── 早起10年，分享我的早起5件套.md    ← 每篇文章独立文件
+      ├── 感谢这些老师，教会了我比知识更重要的东西.md
+      ├── 《如果你正在低谷期，强烈建议你读读这本改变我的书》.md
+      └── ...
+
+✅ 文件名直接用文章标题命名，一目了然
+✅ 每篇文章包含 YAML 头部信息（标题、作者、日期、原文链接）
+✅ 正文是标准 Markdown 格式，图片正常显示
+✅ 文章内容按发布时间倒序排列（最新的在前）
+
+Markdown 文件格式示例：
+
+  ---
+  title: "文章标题"
+  author: "公众号名称"
+  date: 2025-09-21 17:58:28
+  url: https://mp.weixin.qq.com/s/xxx
+  ---
+
+  # 文章标题
+
+  正文内容...
+
+  ![图片描述](https://mmbiz.qpic.cn/...)
+
+用 VS Code 或其他 Markdown 编辑器打开即可阅读。
+
+
+九、命令行参数速查
+==================
+
+  参数                          说明
+  ─────────────────────────────────────────────────────────
+  -u, --example-url TEXT        公众号文章 URL（必填）
+  --biz TEXT                    直接指定 __biz 参数
+  --cookies PATH                Cookie 文件路径（API 模式用）
+  --use-api                     强制使用 API 模式
+  -c, --config FILE             YAML 配置文件路径
+  -o, --output-dir PATH         输出目录（默认 ./output）
+  --delay FLOAT                 请求间隔秒数（默认 3.0）
+  --max-articles INTEGER        最大抓取文章数
+  --no-resume                   禁用断点续传
+  --list-only                   仅抓取文章列表，不下载正文
+  --dry-run                     验证配置后退出
+  -v, --verbose                 详细日志输出
+  --version                     显示版本号
+
+
+十、进阶用法
+=============
+
+限制抓取数量（先试水）：
+
+  python -m wechat_scraper -u "https://..." --max-articles 10
+
+仅抓取文章列表（不下载正文，速度快）：
+
+  python -m wechat_scraper -u "https://..." --list-only
+
+加快速度（间隔 1 秒，风险较高，可能被限制）：
+
+  python -m wechat_scraper -u "https://..." --delay 1
+
+慢速抓取（更安全）：
+
+  python -m wechat_scraper -u "https://..." --delay 5
+
+输出到自定义目录：
+
+  python -m wechat_scraper -u "https://..." -o D:\my_articles
+
+使用配置文件（适合反复抓取同一个公众号）：
+
+  创建 config.yaml 文件：
+
+    example_url: "https://mp.weixin.qq.com/s/xxx?__biz=Mz..."
+    output_dir: "./output"
+    request_delay: 3.0
+
+  然后运行：
+
+    python -m wechat_scraper -c config.yaml
+
+  命令行参数会覆盖配置文件中的对应项。
+
+
+十一、常见问题与排错
+====================
+
+【问题 1】python.exe 被杀毒软件删除
+
+  现象：在终端运行 python 命令时提示"拒绝访问"，
+       或 python.exe 文件变为 0 字节。
+
+  原因：360、腾讯管家、火绒等杀毒软件可能误删 python.exe。
+       Windows Defender 也可能误报。
+
+  解决方案：
+
+    方法 A — 在杀毒软件中添加白名单：
+      1. 打开你的杀毒软件（360/腾讯管家/火绒等）
+      2. 找到"信任区"或"白名单"设置
+      3. 将 Python 安装目录添加为信任路径：
+         C:\Users\你的用户名\AppData\Local\Programs\Python\Python313\
+      4. 重新安装 Python（运行安装包，选择 Repair/修复）
+
+    方法 B — 恢复被删除的 python.exe：
+      1. 打开 Windows 安全中心
+      2. 点击"病毒和威胁防护" → "保护历史记录"
+      3. 找到被误删的 python.exe，点击"允许"
+      4. 如果找不到，请重新运行 Python 安装程序，选择"修复"
+
+    方法 C — 重新安装 Python：
+      1. 从 https://www.python.org/downloads/ 下载 Python 3.13
+      2. 运行安装程序，选择 "Modify" 或 "Repair"
+      3. 安装完成后，将 Python 目录加入杀毒软件白名单
+
+    验证是否恢复成功：
+
+      python --version
+
+    正常应显示 Python 3.13.x。
+
+【问题 2】SSL 连接错误
+
+  现象：报错 [SSL: UNEXPECTED_EOF_WHILE_READING]
+
+  原因：Windows 上的 TLS 连接兼容性问题，常见于国内网络环境。
+
+  解决方案：工具已内置 SSL 兼容性适配，一般会自动处理。
+           如果仍然遇到，可以尝试：
+           - 检查网络连接是否正常
+           - 关闭 VPN 或代理
+           - 重启路由器
+
+【问题 3】无法提取 __biz
+
+  现象：提示"URL 解析错误，无法提取 __biz"
+
+  原因：你提供的文章 URL 是短链接格式，且访问该链接时
+       被限制了（微信的反爬机制）。
+
+  解决方案：
+  - 导航模式不需要 __biz，可以直接忽略此提示，工具会自动继续
+  - 如果使用 API 模式，先在浏览器中打开该短链接，等页面加载
+    完成后复制地址栏的完整链接
+
+【问题 4】抓取的文章很少
+
+  现象：只抓到了几篇文章，但公众号明明有很多
+
+  原因：可能是最新文章页面的"上一篇"链接不再指向更早的文章
+       （部分公众号的文章页可能没有完整的导航链）
+
+  解决方案：
+  - 换一篇更早的文章作为入口 URL
+  - 确认该公众号的文章页面包含"上一篇"导航链接
+  - 使用 API 模式（需要 Cookie）可以获得完整列表
+
+【问题 5】抓取到一半中断了
+
+  现象：不小心关了终端，或者按了 Ctrl+C
+
+  解决方案：
+  - 工具会自动保存进度到 output/.scrape_state.json
+  - 重新运行完全相同的命令，会自动从中断处继续
+  - 如果不想续传，加 --no-resume 参数从头开始
+
+【问题 6】"不是内部或外部命令" 或 "找不到 python"
+
+  现象：输入 python 命令后提示找不到
+
+  原因：Python 没有添加到环境变量 PATH 中
+
+  解决方案：
+  - 使用 Python 的完整路径（替换成你的实际版本号）：
+    C:\Users\你的用户名\AppData\Local\Programs\Python\Python313\python.exe
+  - 或者重新运行 Python 安装程序，勾选 "Add Python to PATH"
+
+【问题 7】被限流了
+
+  现象：请求变慢，或报错 429
+
+  解决方案：
+  - 增加 --delay 值（如 --delay 5 或 --delay 10）
+  - 等几分钟再重试
+  - 工具会自动处理 429 限流响应
+
+【问题 8】"配置校验失败: page_size 仅支持..."
+
+  现象：配置验证时报 page_size 错误
+
+  原因：page_size 参数只允许 1、2、3、4、5、10 这几个值
+
+  解决方案：修改配置文件中的 page_size 为上述允许的值
+
+
+十二、分享到 GitHub
+===================
+
+如果你想把这个工具分享给其他人，可以上传到 GitHub。
+
+第 1 步：创建 GitHub 仓库
+
+  1. 打开 https://github.com/new
+  2. 输入仓库名，比如 wechat-article-scraper
+  3. 选择 Public（公开）
+  4. 不要勾选任何初始化选项
+  5. 点击 "Create repository"
+
+第 2 步：上传代码
+
+  在终端中执行（替换 your-username 为你的 GitHub 用户名）：
+
+    cd C:\Users\xujuan\wechat-article-scraper
+    git init
+    git add .
+    git commit -m "初始化：微信公众号文章批量抓取工具"
+    git branch -M main
+    git remote add origin https://github.com/your-username/wechat-article-scraper.git
+    git push -u origin main
+
+第 3 步：其他人使用
+
+  其他人只需要执行：
+
+    git clone https://github.com/your-username/wechat-article-scraper.git
+    cd wechat-article-scraper
+    pip install -e .
+    python -m wechat_scraper -u "某篇文章链接"
+
+  不需要 Cookie，不需要登录，有一篇文章链接即可开始抓取。
+
+
+十三、完整工作流（快速参考）
+============================
+
+  :: 1. 安装
+  cd C:\Users\xujuan\wechat-article-scraper
+  pip install -e .
+
+  :: 2. 验证配置
+  python -m wechat_scraper -u "https://mp.weixin.qq.com/s/xxx" --dry-run
+
+  :: 3. 试抓 5 篇
+  python -m wechat_scraper -u "https://mp.weixin.qq.com/s/xxx" --max-articles 5
+
+  :: 4. 全量抓取
+  python -m wechat_scraper -u "https://mp.weixin.qq.com/s/xxx"
+
+  :: 5. 查看结果
+  explorer output\
+
+
+十四、版本历史
+==============
+
+  v0.1.0 - 初始版本
+    - 支持文章导航模式（无需 Cookie）
+    - 支持 API 模式（需要 Cookie）
+    - 断点续传（按 Ctrl+C 中断后自动保存进度）
+    - SSL 兼容性修复（解决 Windows 连接微信服务器的问题）
+    - 标题命名输出文件
+    - 自动清理文件名中的非法字符

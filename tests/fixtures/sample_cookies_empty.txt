@@ -1,0 +1,2 @@
+# Netscape HTTP Cookie File
+# 仅注释，无实际 Cookie

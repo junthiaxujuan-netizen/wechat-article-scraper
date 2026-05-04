@@ -1,0 +1,2 @@
+[console_scripts]
+wechat-scraper = wechat_scraper.cli:main
